@@ -164,7 +164,8 @@
                     <Border Background="#252525"
                             Padding="8">
 
-                        <TextBlock Text="Файл не загружен"
+                        <TextBlock x:Name="AudioFileName" 
+                                   Text="Файл не загружен"
                                    FontWeight="Bold"/>
 
                     </Border>
@@ -240,7 +241,19 @@
                                Foreground="#4FC3F7"
                                FontSize="16"/>
 
+                    <TextBlock Text="Формат файла"/>
+
+                    <TextBlock x:Name="FormatText"
+                               Text="—"
+                               Foreground="#4FC3F7"
+                               FontSize="16"/>
+
                     <TextBlock Text="Размер файла"/>
+
+                    <TextBlock x:Name="FileSizeText"
+                               Text="—"
+                               Foreground="#4FC3F7"
+                               FontSize="16"/>
 
                     <TextBlock Text="—"
                                Foreground="#4FC3F7"
