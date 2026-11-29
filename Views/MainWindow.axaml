@@ -224,38 +224,32 @@
                     <Separator/>
 
                     <TextBlock Text="Частота дискретизации"/>
-
-                    <TextBlock Text="—"
+                    <TextBlock x:Name="SampleRateText"
+                               Text="—"
                                Foreground="#4FC3F7"
                                FontSize="16"/>
 
                     <TextBlock Text="Количество каналов"/>
-
-                    <TextBlock Text="—"
+                    <TextBlock x:Name="ChannelsText"
+                               Text="—"
                                Foreground="#4FC3F7"
                                FontSize="16"/>
 
                     <TextBlock Text="Длительность"/>
-
-                    <TextBlock Text="00:00.000"
+                    <TextBlock x:Name="DurationText"
+                               Text="00:00.000"
                                Foreground="#4FC3F7"
                                FontSize="16"/>
 
                     <TextBlock Text="Формат файла"/>
-
                     <TextBlock x:Name="FormatText"
                                Text="—"
                                Foreground="#4FC3F7"
                                FontSize="16"/>
 
                     <TextBlock Text="Размер файла"/>
-
                     <TextBlock x:Name="FileSizeText"
                                Text="—"
-                               Foreground="#4FC3F7"
-                               FontSize="16"/>
-
-                    <TextBlock Text="—"
                                Foreground="#4FC3F7"
                                FontSize="16"/>
 

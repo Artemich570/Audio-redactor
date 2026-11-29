@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AudioEditor")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+36f8fd4d30ead74b059f1b32489c1bb80997e0c6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b92eb303fe6cfedbba460d22437b4b632c94b258")]
 [assembly: System.Reflection.AssemblyProductAttribute("AudioEditor")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AudioEditor")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

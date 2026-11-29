@@ -10,8 +10,8 @@ namespace AudioEditor.Views;
 
 public partial class MainWindow : Window
 {
-    private FileService _fileService = new();
-    private AudioLoaderService _audioLoaderService = new();
+    private readonly FileService _fileService = new();
+    private readonly AudioLoaderService _audioLoaderService = new();
     public MainWindow()
     {
         InitializeComponent();
@@ -30,11 +30,14 @@ public partial class MainWindow : Window
             }
 
             string filePath = file.Path.LocalPath;
-            var audioFile = _audioLoaderService.Load(filePath);
+            var audioFile = await Task.Run(() => _audioLoaderService.Load(filePath));
 
             AudioFileName.Text = audioFile.FileName;
             FileSizeText.Text = audioFile.FormattedFileSize;
             FormatText.Text = audioFile.Format;
+            SampleRateText.Text = audioFile.FormattedSampleRate;
+            ChannelsText.Text = audioFile.FormattedChannels;
+            DurationText.Text = audioFile.FormattedDuration;
             StatusText.Text = $"Открыт файл {audioFile.FileName}";
         }
         catch (Exception ex)
