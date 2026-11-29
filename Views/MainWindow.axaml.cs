@@ -11,6 +11,7 @@ namespace AudioEditor.Views;
 public partial class MainWindow : Window
 {
     private FileService _fileService = new();
+    private AudioLoaderService _audioLoaderService = new();
     public MainWindow()
     {
         InitializeComponent();
@@ -29,15 +30,7 @@ public partial class MainWindow : Window
             }
 
             string filePath = file.Path.LocalPath;
-            var fileInfo = new FileInfo(filePath);
-
-            var audioFile = new AudioFile
-            {
-                FilePath = filePath,
-                FileName = file.Name,
-                FileSize = fileInfo.Length,
-                Format = Path.GetExtension(file.Name).TrimStart('.').ToUpperInvariant()
-            };
+            var audioFile = _audioLoaderService.Load(filePath);
 
             AudioFileName.Text = audioFile.FileName;
             FileSizeText.Text = audioFile.FormattedFileSize;
@@ -46,41 +39,8 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            StatusText.Text = "Ошибка при открытии файла";
-            await ShowErrorAsync(ex.Message);
+            StatusText.Text = $"Ошибка: {ex.Message}";
         }
-    }
-
-    private async Task ShowErrorAsync(string message)
-    {
-        var dialog = new Window
-        {
-            Title = "Ошибка",
-            Width = 400,
-            Height = 200,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner
-        };
-        dialog.Content = new StackPanel
-        {
-            Margin = new Avalonia.Thickness(20),
-            Spacing = 15,
-            Children =
-            {
-                new TextBlock
-                {
-                    Text = message,
-                    TextWrapping = Avalonia.Media.TextWrapping.Wrap
-                },
-
-                new Button
-                {
-                    Content = "ОК",
-                    HorizontalAlignment =
-                        Avalonia.Layout.HorizontalAlignment.Right
-                }
-            }
-        };
-        await dialog.ShowDialog(this);
     }
 
     private void ExportFile_Click(object? sender, RoutedEventArgs e)

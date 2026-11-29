@@ -13,9 +13,12 @@ public class AudioFile
     public double Duration {get; set;}
     public string Format {get; set;} = string.Empty;
 
-    public string FormattedDuration()
+    public string FormattedDuration
     {
-        return TimeSpan.FromSeconds(Duration).ToString(@"hh\:mm\:ss");
+        get
+        {
+            return TimeSpan.FromSeconds(Duration).ToString(@"hh\:mm\:ss");
+        }
     }
 
     public string FormattedFileSize
@@ -37,6 +40,24 @@ public class AudioFile
             size /= 1024;
 
             return $"{size:F2} МБ";
+        }
+    }
+
+    public string FormattedSampleRate
+    {
+        get
+        {
+            return $"{SampleRate / 1000.0:0.##} кГц ({SampleRate} Гц)";
+        }
+    } 
+
+    public string FormattedChannels
+    {
+        get
+        {
+            if (Channels == 1) {return "Моно";}
+            else if (Channels == 2) {return "Стерео";}
+            else {return $"{Channels} каналов";}
         }
     }
 }

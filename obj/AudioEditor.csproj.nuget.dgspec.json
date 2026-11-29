@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\Projects\\AudioEditor\\AudioEditor.csproj": {}
+    "E:\\C#_Projects\\AudioEditor\\AudioEditor.csproj": {}
   },
   "projects": {
-    "D:\\Projects\\AudioEditor\\AudioEditor.csproj": {
+    "E:\\C#_Projects\\AudioEditor\\AudioEditor.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\Projects\\AudioEditor\\AudioEditor.csproj",
+        "projectUniqueName": "E:\\C#_Projects\\AudioEditor\\AudioEditor.csproj",
         "projectName": "AudioEditor",
-        "projectPath": "D:\\Projects\\AudioEditor\\AudioEditor.csproj",
+        "projectPath": "E:\\C#_Projects\\AudioEditor\\AudioEditor.csproj",
         "packagesPath": "C:\\Users\\Artem\\.nuget\\packages\\",
-        "outputPath": "D:\\Projects\\AudioEditor\\obj\\",
+        "outputPath": "E:\\C#_Projects\\AudioEditor\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
