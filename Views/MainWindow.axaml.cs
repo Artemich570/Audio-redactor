@@ -6,6 +6,7 @@ using System;
 using System.Threading.Tasks;
 using AudioEditor.Models;
 
+using Avalonia.Threading;
 using System.Diagnostics;
 
 namespace AudioEditor.Views;
@@ -17,9 +18,26 @@ public partial class MainWindow : Window
     private readonly WaveformService _waveformService = new();
     private readonly PlaybackService _playbackService = new();
     private string? _currentFilePath;
+
+    private readonly DispatcherTimer _playbackTimer = new() { Interval = TimeSpan.FromMilliseconds(30) };
     public MainWindow()
     {
         InitializeComponent();
+
+        WaveformView.SeekRequested += position =>
+        {
+            bool success = _playbackService.Seek(position);
+
+            if (success)
+            {
+                WaveformView.SetPlaybackPosition(position, _playbackService.Duration);
+            }
+        };
+
+        _playbackTimer.Tick += (_, _) =>
+        {
+            WaveformView.SetPlaybackPosition(_playbackService.CurrentPosition, _playbackService.Duration);
+        };
     }
 
     private async void OpenFile_Click(object? sender, RoutedEventArgs e)
@@ -53,6 +71,7 @@ public partial class MainWindow : Window
             var waveformData = result.Waveform;
 
             WaveformView.SetWaveform(waveformData);
+            WaveformView.SetPlaybackPosition(0, audioFile.Duration);
 
             AudioFileName.Text = audioFile.FileName;
             FileSizeText.Text = audioFile.FormattedFileSize;
@@ -84,6 +103,7 @@ public partial class MainWindow : Window
         try
         {
             _playbackService.Play(_currentFilePath);
+            _playbackTimer.Start();
             StatusText.Text = "Воспроизведение...";
         }
         catch (Exception ex)
@@ -98,12 +118,15 @@ public partial class MainWindow : Window
     private void Pause_Click(object? sender, RoutedEventArgs e)
     {
         _playbackService.Pause();
+        _playbackTimer.Stop();
         StatusText.Text = "Воспроизведение приостановлено";
     }
 
     private void Stop_Click(object? sender, RoutedEventArgs e)
     {
         _playbackService.Stop();
+        _playbackTimer.Stop();
+        WaveformView.SetPlaybackPosition(0, _playbackService.Duration);
         StatusText.Text = "Воспроизведение остановлено";
     }
 

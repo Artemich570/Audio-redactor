@@ -8,7 +8,6 @@ using SoundFlow.Providers;
 using SoundFlow.Structs;
 
 using System.Diagnostics;
-using SoundFlow.Enums;
 
 namespace AudioEditor.Services;
 
@@ -20,8 +19,25 @@ public class PlaybackService : IDisposable
     private StreamDataProvider? _provider;
     private FileStream? _stream;
 
-    public bool IsPlaying { get; private set; }
-    public bool IsPaused { get; private set; }
+    public bool IsPlaying {get; private set;}
+    public bool IsPaused {get; private set;}
+
+    public double CurrentPosition
+    {
+        get
+        {
+            return _player?.Time ?? 0;
+        }
+    }
+
+    public double Duration
+    {
+        get
+        {
+            return _player?.Duration ?? 0;
+
+        }
+    }
     
     public void Play(string filePath)
     {
@@ -99,5 +115,18 @@ public class PlaybackService : IDisposable
 
         IsPlaying = false;
         IsPaused = true;
+    }
+
+    public bool Seek(double positionSeconds)
+    {
+        if (_player == null)
+            return false;
+
+        double position = Math.Clamp(
+            positionSeconds,
+            0,
+            Duration);
+
+        return _player.Seek((float)position);
     }
 }
