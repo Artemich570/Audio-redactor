@@ -1,0 +1,103 @@
+using System;
+using System.IO;
+using SoundFlow.Abstracts.Devices;
+using SoundFlow.Backends.MiniAudio;
+using SoundFlow.Codecs.FFMpeg;
+using SoundFlow.Components;
+using SoundFlow.Providers;
+using SoundFlow.Structs;
+
+using System.Diagnostics;
+using SoundFlow.Enums;
+
+namespace AudioEditor.Services;
+
+public class PlaybackService : IDisposable
+{
+    private MiniAudioEngine? _engine;
+    private AudioPlaybackDevice? _device;
+    private SoundPlayer? _player;
+    private StreamDataProvider? _provider;
+    private FileStream? _stream;
+
+    public bool IsPlaying { get; private set; }
+    public bool IsPaused { get; private set; }
+    
+    public void Play(string filePath)
+    {
+        if (_player != null && IsPaused)
+        {
+            _player.Play();
+
+            IsPlaying = true;
+            IsPaused = false;
+            return;
+        }
+
+        Stop();
+
+        _engine = new MiniAudioEngine();
+        _engine.RegisterCodecFactory(new FFmpegCodecFactory());
+
+        _stream = File.OpenRead(filePath);
+
+        _provider = new StreamDataProvider(_engine, AudioFormat.DvdHq, _stream);
+
+        var playbackFormat = new AudioFormat
+        {
+            Format = _provider.SampleFormat,
+            SampleRate = _provider.SampleRate,
+            Channels = _provider.FormatInfo!.ChannelCount
+        };
+
+        _device = _engine.InitializePlaybackDevice(null, playbackFormat);
+
+        _player = new SoundPlayer(_engine, playbackFormat, _provider);
+
+        _device.MasterMixer.AddComponent(_player);
+
+        _device.Start();
+        _player.Play();
+
+        IsPlaying = true;
+    }
+    
+
+    public void Stop()
+    {
+        IsPlaying = false;
+        IsPaused = false;
+
+        _player?.Stop();
+        _device?.Stop();
+
+        _player?.Dispose();
+        _provider?.Dispose();
+        _stream?.Dispose();
+        _device?.Dispose();
+        _engine?.Dispose();
+
+        _player = null;
+        _provider = null;
+        _stream = null;
+        _device = null;
+        _engine = null;
+    }
+
+    public void Dispose()
+    {
+        Stop();
+    }
+
+    public void Pause()
+    {
+        if (_player == null || !IsPlaying){
+            return;
+        }
+
+        _player.Pause();
+
+        IsPlaying = false;
+        IsPaused = true;
+    }
+}

@@ -15,6 +15,8 @@ public partial class MainWindow : Window
     private readonly FileService _fileService = new();
     private readonly AudioLoaderService _audioLoaderService = new();
     private readonly WaveformService _waveformService = new();
+    private readonly PlaybackService _playbackService = new();
+    private string? _currentFilePath;
     public MainWindow()
     {
         InitializeComponent();
@@ -35,6 +37,7 @@ public partial class MainWindow : Window
             WaveformView.SetWaveform(null);
 
             string filePath = file.Path.LocalPath;
+            _currentFilePath = filePath;
 
             StatusText.Text = "Загрузка аудиофайла...";
 
@@ -50,16 +53,6 @@ public partial class MainWindow : Window
             var waveformData = result.Waveform;
 
             WaveformView.SetWaveform(waveformData);
-
-            // Debug.WriteLine("=== Waveform ===");
-            // Debug.WriteLine($"Прочитано сэмплов: {waveformData.SampleCount}");
-            // Debug.WriteLine($"Количество точек: {waveformData.PointCount}");
-
-            // if (waveformData.PointCount > 0)
-            // {
-            //     Debug.WriteLine($"Первая точка: Min = {waveformData.MinValues[0]:F3}, Max = {waveformData.MaxValues[0]:F3}");
-            //     Debug.WriteLine($"Последняя точка: Min = {waveformData.MinValues[^1]:F3}, Max = {waveformData.MaxValues[^1]:F3}");
-            // }
 
             AudioFileName.Text = audioFile.FileName;
             FileSizeText.Text = audioFile.FormattedFileSize;
@@ -82,17 +75,36 @@ public partial class MainWindow : Window
 
     private void Play_Click(object? sender, RoutedEventArgs e)
     {
-        StatusText.Text = "Воспроизведение пока не реализовано";
+         if (string.IsNullOrEmpty(_currentFilePath))
+        {
+            StatusText.Text = "Сначала откройте аудиофайл";
+            return;
+        }
+
+        try
+        {
+            _playbackService.Play(_currentFilePath);
+            StatusText.Text = "Воспроизведение...";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Ошибка воспроизведения";
+            _playbackService.Stop();
+
+            Debug.WriteLine(ex);
+        }
     }
 
     private void Pause_Click(object? sender, RoutedEventArgs e)
     {
-        StatusText.Text = "Пауза пока не реализована";
+        _playbackService.Pause();
+        StatusText.Text = "Воспроизведение приостановлено";
     }
 
     private void Stop_Click(object? sender, RoutedEventArgs e)
     {
-        StatusText.Text = "Остановка пока не реализована";
+        _playbackService.Stop();
+        StatusText.Text = "Воспроизведение остановлено";
     }
 
     private void Cut_Click(object? sender, RoutedEventArgs e)
