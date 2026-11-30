@@ -1,0 +1,15 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="AudioEditor.Audio.WaveformControl">
+
+    <Border
+        Background="#171A21"
+        CornerRadius="6"
+        ClipToBounds="True">
+
+        <Canvas x:Name="WaveformCanvas"
+                ClipToBounds="True"/>
+
+    </Border>
+</UserControl>

@@ -2,6 +2,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="AudioEditor.Views.MainWindow"
+        xmlns:audio="using:AudioEditor.Audio"
         Title="AudioEditor"
         Width="1100"
         Height="720"
@@ -186,7 +187,11 @@
                                 Background="#181818"
                                 Margin="10">
 
-                            <StackPanel VerticalAlignment="Center"
+                                <audio:WaveformControl
+                                    x:Name="WaveformView"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"/>
+                            <!-- <StackPanel VerticalAlignment="Center"
                                         HorizontalAlignment="Center"
                                         Spacing="10">
 
@@ -199,7 +204,7 @@
                                            HorizontalAlignment="Center"
                                            Foreground="#555555"/>
 
-                            </StackPanel>
+                            </StackPanel> -->
 
                         </Border>
 

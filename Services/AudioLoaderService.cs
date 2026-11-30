@@ -8,6 +8,8 @@ using SoundFlow.Codecs.FFMpeg;
 using SoundFlow.Providers;
 using SoundFlow.Structs;
 
+using System.Diagnostics;
+
 namespace AudioEditor.Services;
 
 public class AudioLoaderService
