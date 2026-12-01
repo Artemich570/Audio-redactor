@@ -264,11 +264,26 @@
                                FontSize="18"
                                FontWeight="Bold"/>
 
-                    <TextBlock Text="Начало: —"/>
+                    <TextBlock Text="Начало:"
+                               Foreground="#A0A7B4"/>
 
-                    <TextBlock Text="Конец: —"/>
+                    <TextBlock x:Name="SelectionStartText"
+                               Text="00:00.000"
+                               Foreground="White"/>
 
-                    <TextBlock Text="Длительность: —"/>
+                    <TextBlock Text="Конец:"
+                               Foreground="#A0A7B4"/>
+
+                    <TextBlock x:Name="SelectionEndText"
+                               Text="00:00.000"
+                               Foreground="White"/>
+
+                    <TextBlock Text="Длительность:"
+                               Foreground="#A0A7B4"/>
+
+                    <TextBlock x:Name="SelectionDurationText"
+                               Text="00:00.000"
+                               Foreground="#A0A7B4"/>
 
                 </StackPanel>
 

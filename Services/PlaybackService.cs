@@ -22,6 +22,8 @@ public class PlaybackService : IDisposable
     public bool IsPlaying {get; private set;}
     public bool IsPaused {get; private set;}
 
+    private double _requestedPositionSeconds;
+
     public double CurrentPosition
     {
         get
@@ -50,7 +52,7 @@ public class PlaybackService : IDisposable
             return;
         }
 
-        Stop();
+        CleanupPlayer();
 
         _engine = new MiniAudioEngine();
         _engine.RegisterCodecFactory(new FFmpegCodecFactory());
@@ -73,20 +75,19 @@ public class PlaybackService : IDisposable
         _device.MasterMixer.AddComponent(_player);
 
         _device.Start();
+
+        if (_requestedPositionSeconds > 0)
+        {
+            _player.Seek((float)_requestedPositionSeconds);
+        }
         _player.Play();
 
         IsPlaying = true;
     }
     
-
-    public void Stop()
+    private void CleanupPlayer()
     {
-        IsPlaying = false;
-        IsPaused = false;
-
         _player?.Stop();
-        _device?.Stop();
-
         _player?.Dispose();
         _provider?.Dispose();
         _stream?.Dispose();
@@ -98,6 +99,15 @@ public class PlaybackService : IDisposable
         _stream = null;
         _device = null;
         _engine = null;
+
+        IsPlaying = false;
+        IsPaused = false;
+    }
+
+    public void Stop()
+    {
+        _requestedPositionSeconds = 0;
+        CleanupPlayer();
     }
 
     public void Dispose()
@@ -107,7 +117,8 @@ public class PlaybackService : IDisposable
 
     public void Pause()
     {
-        if (_player == null || !IsPlaying){
+        if (_player == null || !IsPlaying)
+        {
             return;
         }
 
@@ -119,13 +130,12 @@ public class PlaybackService : IDisposable
 
     public bool Seek(double positionSeconds)
     {
-        if (_player == null)
-            return false;
+        double position = Math.Clamp(positionSeconds, 0, Duration > 0 ? Duration : double.MaxValue);
 
-        double position = Math.Clamp(
-            positionSeconds,
-            0,
-            Duration);
+        _requestedPositionSeconds = position;
+
+        if (_player == null)
+            return true;
 
         return _player.Seek((float)position);
     }

@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     private readonly WaveformService _waveformService = new();
     private readonly PlaybackService _playbackService = new();
     private string? _currentFilePath;
+    private double _currentAudioDuration;
 
     private readonly DispatcherTimer _playbackTimer = new() { Interval = TimeSpan.FromMilliseconds(30) };
     public MainWindow()
@@ -30,13 +31,22 @@ public partial class MainWindow : Window
 
             if (success)
             {
-                WaveformView.SetPlaybackPosition(position, _playbackService.Duration);
+                WaveformView.SetPlaybackPosition(position, _currentAudioDuration);
             }
         };
 
         _playbackTimer.Tick += (_, _) =>
         {
             WaveformView.SetPlaybackPosition(_playbackService.CurrentPosition, _playbackService.Duration);
+        };
+
+        WaveformView.SelectionChanged += selection =>
+        {
+            SelectionStartText.Text = TimeSpan.FromSeconds(selection.StartSeconds).ToString(@"mm\:ss\.fff");
+
+            SelectionEndText.Text = TimeSpan.FromSeconds(selection.EndSeconds).ToString(@"mm\:ss\.fff");
+
+            SelectionDurationText.Text = TimeSpan.FromSeconds(selection.Duration).ToString(@"mm\:ss\.fff");
         };
     }
 
@@ -56,6 +66,11 @@ public partial class MainWindow : Window
 
             string filePath = file.Path.LocalPath;
             _currentFilePath = filePath;
+
+            _playbackTimer.Stop();
+            _playbackService.Stop();
+
+            WaveformView.SetPlaybackPosition(0, 0);
 
             StatusText.Text = "Загрузка аудиофайла...";
 
@@ -79,6 +94,9 @@ public partial class MainWindow : Window
             SampleRateText.Text = audioFile.FormattedSampleRate;
             ChannelsText.Text = audioFile.FormattedChannels;
             DurationText.Text = audioFile.FormattedDuration;
+
+            _currentAudioDuration = audioFile.Duration;
+
             StatusText.Text = $"Открыт файл {audioFile.FileName}";
         }
         catch (Exception ex)
@@ -126,7 +144,7 @@ public partial class MainWindow : Window
     {
         _playbackService.Stop();
         _playbackTimer.Stop();
-        WaveformView.SetPlaybackPosition(0, _playbackService.Duration);
+        WaveformView.SetPlaybackPosition(0, _currentAudioDuration);
         StatusText.Text = "Воспроизведение остановлено";
     }
 

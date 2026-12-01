@@ -14,6 +14,16 @@ public partial class WaveformControl : UserControl
     private double _playbackDuration;
 
     public event Action<double>? SeekRequested;
+    public event Action<AudioSelection>? SelectionChanged;
+
+    private AudioSelection _selection = new();
+    private Avalonia.Controls.Shapes.Rectangle? _selectionRectangle;
+    private bool _isSelecting;
+    private double _selectionStartX;
+    private double _selectionEndX;
+    public AudioSelection Selection => _selection;
+
+    private const double SelectionThreshold = 4;
 
     public WaveformControl()
     {
@@ -28,6 +38,14 @@ public partial class WaveformControl : UserControl
                 return;
             }
 
+            _isSelecting = true;
+
+            _selectionStartX = Math.Clamp(e.GetPosition(WaveformCanvas).X, 0, WaveformCanvas.Bounds.Width);
+
+            _selectionEndX = _selectionStartX;
+
+            UpdateSelection();
+
             double width = WaveformCanvas.Bounds.Width;
 
             if (width <= 0 || _playbackDuration <= 0)
@@ -39,9 +57,64 @@ public partial class WaveformControl : UserControl
             double ratio = Math.Clamp(x / width, 0, 1);
 
             double position = ratio * _playbackDuration;
-
-            SeekRequested?.Invoke(position);
         };
+
+
+        WaveformCanvas.PointerMoved += (_, e) =>
+        {
+            if (!_isSelecting)
+                return;
+
+            _selectionEndX = Math.Clamp(e.GetPosition(WaveformCanvas).X, 0, WaveformCanvas.Bounds.Width);
+
+            UpdateSelection();
+        };
+
+        WaveformCanvas.PointerReleased += (_, e) =>
+        {
+            if (!_isSelecting)
+                return;
+
+            _isSelecting = false;
+
+            _selectionEndX = Math.Clamp(e.GetPosition(WaveformCanvas).X, 0, WaveformCanvas.Bounds.Width);
+
+            double distance = Math.Abs(_selectionEndX - _selectionStartX);
+
+            double width = WaveformCanvas.Bounds.Width;
+
+            if (width <= 0 || _playbackDuration <= 0)
+                return;
+
+            // Обычный щелчок — перемещаем курсор
+            if (distance < SelectionThreshold)
+            {
+                _selection = new AudioSelection();
+
+                SelectionChanged?.Invoke(_selection);
+
+                _selectionRectangle!.IsVisible = false;
+
+                double position = _selectionStartX / width * _playbackDuration;
+
+                SeekRequested?.Invoke(position);
+
+                return;
+            }
+
+            // Перетаскивание — создаём выделение
+            double start = Math.Min(_selectionStartX, _selectionEndX);
+
+            double end = Math.Max(_selectionStartX, _selectionEndX);
+
+            _selection.StartSeconds = start / width * _playbackDuration;
+
+            _selection.EndSeconds = end / width * _playbackDuration;
+
+            SelectionChanged?.Invoke(_selection);
+
+            UpdateSelection();
+};
     }
 
     public void SetWaveform(WaveformData? waveformData)
@@ -107,6 +180,13 @@ public partial class WaveformControl : UserControl
             IsVisible = _playbackDuration > 0
         };
 
+        _selectionRectangle = new Avalonia.Controls.Shapes.Rectangle
+        {
+            Fill = new SolidColorBrush(Color.Parse("#5545A9FF")),
+            IsVisible = false
+        };
+
+        WaveformCanvas.Children.Add(_selectionRectangle);
         WaveformCanvas.Children.Add(_playheadLine);
         UpdatePlayhead();
     }
@@ -140,5 +220,25 @@ public partial class WaveformControl : UserControl
         _playheadLine.StartPoint = new Point(x, 0);
         _playheadLine.EndPoint = new Point(x, height);
         _playheadLine.IsVisible = true;
+    }
+
+    private void UpdateSelection()
+    {
+        if (_selectionRectangle == null)
+            return;
+
+        double width = WaveformCanvas.Bounds.Width;
+        double height = WaveformCanvas.Bounds.Height;
+
+        double left = Math.Min(_selectionStartX, _selectionEndX);
+        double right = Math.Max(_selectionStartX, _selectionEndX);
+
+        _selectionRectangle.Width = right - left;
+        _selectionRectangle.Height = height;
+
+        Canvas.SetLeft(_selectionRectangle, left);
+        Canvas.SetTop(_selectionRectangle, 0);
+
+        _selectionRectangle.IsVisible = right - left > 1;
     }
 }
