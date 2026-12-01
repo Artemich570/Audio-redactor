@@ -24,6 +24,8 @@ public class PlaybackService : IDisposable
 
     private double _requestedPositionSeconds;
 
+    private float _volume = 1f;
+
     public double CurrentPosition
     {
         get
@@ -71,6 +73,8 @@ public class PlaybackService : IDisposable
         _device = _engine.InitializePlaybackDevice(null, playbackFormat);
 
         _player = new SoundPlayer(_engine, playbackFormat, _provider);
+
+        _player.Volume = _volume;
 
         _device.MasterMixer.AddComponent(_player);
 
@@ -138,5 +142,11 @@ public class PlaybackService : IDisposable
             return true;
 
         return _player.Seek((float)position);
+    }
+    public void SetVolume(float volume)
+    {
+        _volume = Math.Clamp(volume/50f, 0f, 2f);
+
+        _player?.Volume = _volume;
     }
 }

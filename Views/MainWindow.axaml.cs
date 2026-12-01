@@ -27,6 +27,21 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        WaveformView.DeleteSelectionRequested += async () =>
+        {
+            await DeleteSelectionAsync();
+        };
+
+        WaveformView.FadeInRequested += async () =>
+        {
+            await FadeInSelectionAsync();
+        };
+
+        WaveformView.FadeOutRequested += async () =>
+        {
+            await FadeOutSelectionAsync();
+        };
+
         WaveformView.SeekRequested += position =>
         {
             bool success = _playbackService.Seek(position);
@@ -63,7 +78,7 @@ public partial class MainWindow : Window
                 StatusText.Text = "Открытие файла отменено";
                 return;
             }
-            
+
             WaveformView.SetWaveform(null);
 
             string filePath = file.Path.LocalPath;
@@ -114,7 +129,7 @@ public partial class MainWindow : Window
 
     private void Play_Click(object? sender, RoutedEventArgs e)
     {
-         if (string.IsNullOrEmpty(_currentFilePath))
+        if (string.IsNullOrEmpty(_currentFilePath))
         {
             StatusText.Text = "Сначала откройте аудиофайл";
             return;
@@ -280,5 +295,10 @@ public partial class MainWindow : Window
             StatusText.Text = "Ошибка применения эффекта.";
             Debug.WriteLine(ex);
         }
+    }
+
+    private void VolumeSlider_ValueChanged(object? sender, Avalonia.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+    {
+        _playbackService.SetVolume((float)e.NewValue);
     }
 }

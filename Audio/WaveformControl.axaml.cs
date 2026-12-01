@@ -25,6 +25,10 @@ public partial class WaveformControl : UserControl
 
     private const double SelectionThreshold = 4;
 
+    public event Action? DeleteSelectionRequested;
+    public event Action? FadeInRequested;
+    public event Action? FadeOutRequested;
+
     public WaveformControl()
     {
         InitializeComponent();
@@ -33,6 +37,63 @@ public partial class WaveformControl : UserControl
 
         WaveformCanvas.PointerPressed += (_, e) =>
         {
+            var properties = e.GetCurrentPoint(WaveformCanvas).Properties;
+
+            // Контекстное меню по правой кнопке мыши
+            if (properties.IsRightButtonPressed)
+            {
+                var hasSelection = !_selection.IsEmpty;
+
+                var contextMenu = new ContextMenu();
+
+                var deleteItem = new MenuItem
+                {
+                    Header = "Удалить выделенный фрагмент",
+                    IsEnabled = hasSelection
+                };
+
+                var fadeInItem = new MenuItem
+                {
+                    Header = "Fade In",
+                    IsEnabled = hasSelection
+                };
+
+                var fadeOutItem = new MenuItem
+                {
+                    Header = "Fade Out",
+                    IsEnabled = hasSelection
+                };
+
+                var clearItem = new MenuItem
+                {
+                    Header = "Снять выделение",
+                    IsEnabled = hasSelection
+                };
+
+                deleteItem.Click += (_, _) =>
+                    DeleteSelectionRequested?.Invoke();
+
+                fadeInItem.Click += (_, _) =>
+                    FadeInRequested?.Invoke();
+
+                fadeOutItem.Click += (_, _) =>
+                    FadeOutRequested?.Invoke();
+
+                clearItem.Click += (_, _) =>
+                    ClearSelection();
+
+                contextMenu.Items.Add(deleteItem);
+                contextMenu.Items.Add(fadeInItem);
+                contextMenu.Items.Add(fadeOutItem);
+                contextMenu.Items.Add(new Separator());
+                contextMenu.Items.Add(clearItem);
+
+                contextMenu.Open(WaveformCanvas);
+
+                e.Handled = true;
+                return;
+            }
+
             if (!e.GetCurrentPoint(WaveformCanvas).Properties.IsLeftButtonPressed)
             {
                 return;
