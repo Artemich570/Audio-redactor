@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     private readonly WaveformService _waveformService = new();
     private readonly PlaybackService _playbackService = new();
     private readonly AudioEditingService _audioEditingService = new();
+    private readonly AudioExportService _audioExportService = new();
 
     private string? _currentFilePath;
     private double _currentAudioDuration;
@@ -122,9 +123,52 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ExportFile_Click(object? sender, RoutedEventArgs e)
+    private async void ExportFile_Click(object? sender, RoutedEventArgs e)
     {
-        StatusText.Text = "Экспорт пока не реализован";
+        if (string.IsNullOrEmpty(_currentFilePath) ||
+            !File.Exists(_currentFilePath))
+        {
+            StatusText.Text = "Сначала откройте аудиофайл.";
+            return;
+        }
+
+        try
+        {
+            string suggestedName = Path.GetFileNameWithoutExtension(_currentFilePath);
+
+            var destination = await _fileService.SaveAudioFileAsync(this, suggestedName);
+
+            if (destination is null)
+            {
+                StatusText.Text = "Экспорт отменён.";
+                return;
+            }
+
+            string destinationPath = destination.Path.LocalPath;
+
+            string format = Path.GetExtension(destinationPath).TrimStart('.').ToLowerInvariant();
+
+            if (format != "wav" && format != "mp3")
+            {
+                StatusText.Text = "Выберите формат WAV или MP3.";
+                return;
+            }
+
+            StatusText.Text = $"Экспорт в {format.ToUpperInvariant()}...";
+
+            await Task.Run(() =>
+                _audioExportService.Export(
+                    _currentFilePath,
+                    destinationPath,
+                    format));
+
+            StatusText.Text = $"Файл успешно экспортирован: {Path.GetFileName(destinationPath)}";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Ошибка экспорта аудиофайла.";
+            Debug.WriteLine(ex);
+        }
     }
 
     private void Play_Click(object? sender, RoutedEventArgs e)

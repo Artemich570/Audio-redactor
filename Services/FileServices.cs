@@ -55,4 +55,29 @@ public class FileService
 
         return file;
     }
+
+    public async Task<IStorageFile?> SaveAudioFileAsync(Window owner, string suggestedFileName)
+    {
+        return await owner.StorageProvider.SaveFilePickerAsync(
+            new FilePickerSaveOptions
+            {
+                Title = "Экспорт аудиофайла",
+                SuggestedFileName = suggestedFileName,
+                DefaultExtension = "wav",
+                ShowOverwritePrompt = true,
+
+                FileTypeChoices = new[]
+                {
+                    new FilePickerFileType("WAV")
+                    {
+                        Patterns = new[] { "*.wav" }
+                    },
+
+                    new FilePickerFileType("MP3")
+                    {
+                        Patterns = new[] { "*.mp3" }
+                    }
+                }
+            });
+    }
 }
