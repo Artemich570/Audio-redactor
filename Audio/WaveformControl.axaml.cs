@@ -114,7 +114,7 @@ public partial class WaveformControl : UserControl
             SelectionChanged?.Invoke(_selection);
 
             UpdateSelection();
-};
+        };
     }
 
     public void SetWaveform(WaveformData? waveformData)
@@ -240,5 +240,18 @@ public partial class WaveformControl : UserControl
         Canvas.SetTop(_selectionRectangle, 0);
 
         _selectionRectangle.IsVisible = right - left > 1;
+    }
+
+    public void ClearSelection()
+    {
+        _selection = new AudioSelection();
+
+        _selectionStartX = 0;
+        _selectionEndX = 0;
+
+        if (_selectionRectangle != null)
+            _selectionRectangle.IsVisible = false;
+
+        SelectionChanged?.Invoke(_selection);
     }
 }

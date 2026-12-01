@@ -86,7 +86,7 @@
 
                 <Separator/>
 
-                <Button Content="Обрезать"
+                <Button Content="Удалить"
                         Click="Cut_Click"/>
 
                 <Button Content="Fade In"

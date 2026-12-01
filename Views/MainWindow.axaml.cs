@@ -17,6 +17,8 @@ public partial class MainWindow : Window
     private readonly AudioLoaderService _audioLoaderService = new();
     private readonly WaveformService _waveformService = new();
     private readonly PlaybackService _playbackService = new();
+    private readonly AudioEditingService _audioEditingService = new();
+
     private string? _currentFilePath;
     private double _currentAudioDuration;
 
@@ -148,18 +150,135 @@ public partial class MainWindow : Window
         StatusText.Text = "Воспроизведение остановлено";
     }
 
-    private void Cut_Click(object? sender, RoutedEventArgs e)
+    private async void Cut_Click(object? sender, RoutedEventArgs e)
     {
-        StatusText.Text = "Обрезка пока не реализована";
+        await DeleteSelectionAsync();
     }
 
-    private void FadeIn_Click(object? sender, RoutedEventArgs e)
+    private async void FadeIn_Click(object? sender, RoutedEventArgs e)
     {
-        StatusText.Text = "Fade In пока не реализован";
+        await FadeInSelectionAsync();
     }
 
-    private void FadeOut_Click(object? sender, RoutedEventArgs e)
+    private async void FadeOut_Click(object? sender, RoutedEventArgs e)
     {
-        StatusText.Text = "Fade Out пока не реализован";
+        await FadeOutSelectionAsync();
+    }
+
+    private async Task DeleteSelectionAsync()
+    {
+        var selection = WaveformView.Selection;
+
+        if (string.IsNullOrEmpty(_currentFilePath) || selection.IsEmpty)
+        {
+            StatusText.Text = "Сначала выделите фрагмент аудио.";
+            return;
+        }
+
+        try
+        {
+            StatusText.Text = "Удаление фрагмента...";
+
+            _playbackTimer.Stop();
+            _playbackService.Stop();
+
+            string oldFilePath = _currentFilePath;
+
+            string newFilePath = await Task.Run(() =>
+                _audioEditingService.DeleteSelection(oldFilePath, selection.StartSeconds, selection.EndSeconds));
+
+            var result = await Task.Run(() =>
+            {
+                var audioFile = _audioLoaderService.Load(newFilePath);
+                var waveform = _waveformService.Generate(newFilePath);
+
+                return (AudioFile: audioFile, Waveform: waveform);
+            });
+
+            _currentFilePath = newFilePath;
+            _currentAudioDuration = result.AudioFile.Duration;
+
+            AudioFileName.Text = result.AudioFile.FileName;
+            FileSizeText.Text = result.AudioFile.FormattedFileSize;
+            FormatText.Text = result.AudioFile.Format;
+            SampleRateText.Text = result.AudioFile.FormattedSampleRate;
+            ChannelsText.Text = result.AudioFile.FormattedChannels;
+            DurationText.Text = result.AudioFile.FormattedDuration;
+
+            WaveformView.SetWaveform(result.Waveform);
+            WaveformView.SetPlaybackPosition(0, _currentAudioDuration);
+            WaveformView.ClearSelection();
+
+            StatusText.Text = "Фрагмент успешно удалён.";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Ошибка удаления фрагмента.";
+            Debug.WriteLine(ex);
+        }
+    }
+
+    private async Task FadeInSelectionAsync()
+    {
+        await ApplyFadeAsync(fadeIn: true);
+    }
+
+    private async Task FadeOutSelectionAsync()
+    {
+        await ApplyFadeAsync(fadeIn: false);
+    }
+
+    private async Task ApplyFadeAsync(bool fadeIn)
+    {
+        var selection = WaveformView.Selection;
+
+        if (string.IsNullOrEmpty(_currentFilePath) || selection.IsEmpty)
+        {
+            StatusText.Text = "Сначала выделите фрагмент аудио.";
+            return;
+        }
+
+        try
+        {
+            StatusText.Text = fadeIn ? "Применение Fade In..." : "Применение Fade Out...";
+
+            _playbackTimer.Stop();
+            _playbackService.Stop();
+
+            string oldFilePath = _currentFilePath;
+
+            string newFilePath = await Task.Run(() =>
+                fadeIn ? _audioEditingService.FadeInSelection(oldFilePath, selection.StartSeconds, selection.EndSeconds)
+                    : _audioEditingService.FadeOutSelection(oldFilePath, selection.StartSeconds, selection.EndSeconds));
+
+            var result = await Task.Run(() =>
+            {
+                var audioFile = _audioLoaderService.Load(newFilePath);
+                var waveform = _waveformService.Generate(newFilePath);
+
+                return (AudioFile: audioFile, Waveform: waveform);
+            });
+
+            _currentFilePath = newFilePath;
+            _currentAudioDuration = result.AudioFile.Duration;
+
+            AudioFileName.Text = result.AudioFile.FileName;
+            FileSizeText.Text = result.AudioFile.FormattedFileSize;
+            FormatText.Text = result.AudioFile.Format;
+            SampleRateText.Text = result.AudioFile.FormattedSampleRate;
+            ChannelsText.Text = result.AudioFile.FormattedChannels;
+            DurationText.Text = result.AudioFile.FormattedDuration;
+
+            WaveformView.SetWaveform(result.Waveform);
+            WaveformView.SetPlaybackPosition(0, _currentAudioDuration);
+            WaveformView.ClearSelection();
+
+            StatusText.Text = fadeIn ? "Fade In успешно применён." : "Fade Out успешно применён.";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = "Ошибка применения эффекта.";
+            Debug.WriteLine(ex);
+        }
     }
 }
