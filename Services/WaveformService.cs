@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using SoundFlow.Abstracts;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Codecs.FFMpeg;
 using SoundFlow.Providers;

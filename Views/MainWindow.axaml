@@ -122,6 +122,7 @@
                         Click="Stop_Click"/>
 
                 <TextBlock Grid.Column="4"
+                           x:Name="CurrentTime"
                            Text="00:00.000"
                            VerticalAlignment="Center"
                            Margin="15,0"/>

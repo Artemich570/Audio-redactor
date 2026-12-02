@@ -1,8 +1,6 @@
 using System;
 using System.IO;
 using AudioEditor.Models;
-
-using SoundFlow.Abstracts;
 using SoundFlow.Backends.MiniAudio;
 using SoundFlow.Codecs.FFMpeg;
 using SoundFlow.Providers;
@@ -18,7 +16,7 @@ public class AudioLoaderService
     {
         if (!File.Exists(filePath))
         {
-            throw new FileNotFoundException( "Аудиофайл не найден.", filePath);
+            throw new FileNotFoundException("Аудиофайл не найден.", filePath);
 
         }
 
@@ -30,13 +28,17 @@ public class AudioLoaderService
             throw new NotSupportedException("Поддерживаются только WAV и MP3.");
         }
 
-        var engine = new MiniAudioEngine();
+        using var engine = new MiniAudioEngine();
         engine.RegisterCodecFactory(new FFmpegCodecFactory());
-        var stream = File.OpenRead(filePath);
+        using var stream = File.OpenRead(filePath);
 
-        var provider = new StreamDataProvider(engine, AudioFormat.DvdHq, stream);
+        using var provider = new StreamDataProvider(engine, AudioFormat.DvdHq, stream);
 
         var formatInfo = provider.FormatInfo ?? throw new InvalidOperationException("Не удалось определить формат аудиофайла.");
+
+        int sampleRate = provider.SampleRate;
+        int channels = formatInfo.ChannelCount;
+        double duration = formatInfo.Duration.TotalSeconds;
 
         return new AudioFile
         {
@@ -44,9 +46,9 @@ public class AudioLoaderService
             FileName = fileInfo.Name,
             FileSize = fileInfo.Length,
             Format = extension.TrimStart('.').ToUpperInvariant(),
-            SampleRate = provider.SampleRate,
-            Channels = formatInfo.ChannelCount,
-            Duration = formatInfo.Duration.TotalSeconds
+            SampleRate = sampleRate,
+            Channels = channels,
+            Duration = duration
         };
     }
 }

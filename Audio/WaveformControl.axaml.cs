@@ -2,7 +2,7 @@ using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Input;
+using AudioEditor.Views;
 
 namespace AudioEditor.Audio;
 

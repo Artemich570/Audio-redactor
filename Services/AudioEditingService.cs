@@ -230,23 +230,18 @@ public class AudioEditingService
             if (startFrame >= totalFrames ||
                 endFrame > totalFrames)
             {
-                throw new ArgumentException(
-                    "Выделение выходит за границы аудиофайла.");
+                throw new ArgumentException("Выделение выходит за границы аудиофайла.");
             }
 
             long dataSize = totalSamples * sizeof(float);
 
             if (dataSize > uint.MaxValue - 36)
-                throw new InvalidOperationException(
-                    "Размер результата превышает ограничение WAV.");
+                throw new InvalidOperationException("Размер результата превышает ограничение WAV.");
 
             writer.Flush();
             output.Position = 0;
 
-            using var header = new BinaryWriter(
-                output,
-                System.Text.Encoding.ASCII,
-                leaveOpen: true);
+            using var header = new BinaryWriter(output, System.Text.Encoding.ASCII, leaveOpen: true);
 
             header.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
             header.Write((uint)(36 + dataSize));
@@ -278,35 +273,28 @@ public class AudioEditingService
 public string ChangeVolume(string sourcePath, double startSeconds, double endSeconds, float volumeMultiplier)
     {
         if (!File.Exists(sourcePath))
-            throw new FileNotFoundException(
-                "Исходный аудиофайл не найден.", sourcePath);
+            throw new FileNotFoundException("Исходный аудиофайл не найден.", sourcePath);
 
         if (startSeconds < 0 || endSeconds <= startSeconds)
-            throw new ArgumentException(
-                "Некорректные границы выделения.");
+            throw new ArgumentException("Некорректные границы выделения.");
 
         if (volumeMultiplier < 0 || volumeMultiplier > 2)
-            throw new ArgumentOutOfRangeException(
-                nameof(volumeMultiplier),
-                "Громкость должна быть от 0 до 200%.");
+            throw new ArgumentOutOfRangeException(nameof(volumeMultiplier), "Громкость должна быть от 0 до 200%.");
 
         using var engine = new MiniAudioEngine();
         engine.RegisterCodecFactory(new FFmpegCodecFactory());
 
         using var stream = File.OpenRead(sourcePath);
-        using var provider = new StreamDataProvider(
-            engine, AudioFormat.DvdHq, stream);
+        using var provider = new StreamDataProvider(engine, AudioFormat.DvdHq, stream);
 
         var formatInfo = provider.FormatInfo
-            ?? throw new InvalidOperationException(
-                "Не удалось определить формат аудио.");
+            ?? throw new InvalidOperationException("Не удалось определить формат аудио.");
 
         int sampleRate = provider.SampleRate;
         int channels = formatInfo.ChannelCount;
 
         if (sampleRate <= 0 || channels <= 0)
-            throw new InvalidOperationException(
-                "Некорректные параметры аудио.");
+            throw new InvalidOperationException("Некорректные параметры аудио.");
 
         long startFrame = (long)(startSeconds * sampleRate);
         long endFrame = (long)(endSeconds * sampleRate);
@@ -314,9 +302,7 @@ public string ChangeVolume(string sourcePath, double startSeconds, double endSec
         long startSample = startFrame * channels;
         long endSample = endFrame * channels;
 
-        string outputPath = Path.Combine(
-            Path.GetTempPath(),
-            $"AudioEditor_{Guid.NewGuid():N}.wav");
+        string outputPath = Path.Combine(Path.GetTempPath(), $"AudioEditor_{Guid.NewGuid():N}.wav");
 
         try
         {
@@ -354,22 +340,17 @@ public string ChangeVolume(string sourcePath, double startSeconds, double endSec
             long totalFrames = totalSamples / channels;
 
             if (startFrame >= totalFrames || endFrame > totalFrames)
-                throw new ArgumentException(
-                    "Выделение выходит за границы аудиофайла.");
+                throw new ArgumentException("Выделение выходит за границы аудиофайла.");
 
             long dataSize = totalSamples * sizeof(float);
 
             if (dataSize > uint.MaxValue - 36)
-                throw new InvalidOperationException(
-                    "Размер результата превышает ограничение WAV.");
+                throw new InvalidOperationException("Размер результата превышает ограничение WAV.");
 
             writer.Flush();
             output.Position = 0;
 
-            using var header = new BinaryWriter(
-                output,
-                System.Text.Encoding.ASCII,
-                leaveOpen: true);
+            using var header = new BinaryWriter(output, System.Text.Encoding.ASCII, leaveOpen: true);
 
             header.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
             header.Write((uint)(36 + dataSize));

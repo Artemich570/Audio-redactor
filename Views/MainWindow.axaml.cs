@@ -4,7 +4,6 @@ using AudioEditor.Services;
 using System.IO;
 using System;
 using System.Threading.Tasks;
-using AudioEditor.Models;
 
 using Avalonia.Threading;
 using System.Diagnostics;
@@ -56,6 +55,8 @@ public partial class MainWindow : Window
         _playbackTimer.Tick += (_, _) =>
         {
             WaveformView.SetPlaybackPosition(_playbackService.CurrentPosition, _playbackService.Duration);
+            CurrentTime.Text = TimeSpan.FromSeconds(_playbackService.CurrentPosition).ToString(@"hh\:mm\:ss");
+            
         };
 
         WaveformView.SelectionChanged += selection =>
@@ -114,6 +115,7 @@ public partial class MainWindow : Window
             DurationText.Text = audioFile.FormattedDuration;
 
             _currentAudioDuration = audioFile.Duration;
+            CurrentTime.Text = TimeSpan.FromSeconds(_playbackService.CurrentPosition).ToString(@"hh\:mm\:ss");
 
             StatusText.Text = $"Открыт файл {audioFile.FileName}";
         }
@@ -157,10 +159,7 @@ public partial class MainWindow : Window
             StatusText.Text = $"Экспорт в {format.ToUpperInvariant()}...";
 
             await Task.Run(() =>
-                _audioExportService.Export(
-                    _currentFilePath,
-                    destinationPath,
-                    format));
+                _audioExportService.Export(_currentFilePath, destinationPath, format));
 
             StatusText.Text = $"Файл успешно экспортирован: {Path.GetFileName(destinationPath)}";
         }
@@ -206,6 +205,7 @@ public partial class MainWindow : Window
         _playbackService.Stop();
         _playbackTimer.Stop();
         WaveformView.SetPlaybackPosition(0, _currentAudioDuration);
+        CurrentTime.Text = TimeSpan.FromSeconds(_playbackService.CurrentPosition).ToString(@"hh\:mm\:ss");
         StatusText.Text = "Воспроизведение остановлено";
     }
 
